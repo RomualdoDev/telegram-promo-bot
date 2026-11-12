@@ -46,6 +46,8 @@ python main.py
 ```
 No primeiro uso o script pede seu **telefone** (com +55), o **código** que o Telegram te envia e, se você tiver, a senha de verificação em duas etapas. Depois disso a sessão fica salva em `user.session` e não pede mais.
 
+Depois do primeiro login, basta dar **dois cliques no `iniciar.bat`** (ou num atalho dele na Área de Trabalho). Ele abre uma janela com o monitor rodando; para parar, é só fechar a janela.
+
 Quando aparecer `Monitorando N chats...`, o bot está funcionando e você recebe uma mensagem "Monitor iniciado".
 
 ## Comandos do bot
