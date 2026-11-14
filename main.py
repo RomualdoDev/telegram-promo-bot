@@ -93,7 +93,7 @@ def register_monitor(user: TelegramClient, bot: TelegramClient):
                     + (f"\n\n🔗 <a href=\"{link}\">Abrir mensagem</a>" if link else "")
                 )
                 await bot.send_message(config.OWNER_ID, msg, parse_mode="html", link_preview=False)
-                print(f"[alerta] item {item['id']} em '{title}' ({price_txt})")
+                print(f"[alerta] {' '.join(item['keywords'])} em '{title}' ({price_txt})")
         except Exception as e:  # um erro numa mensagem não pode derrubar o monitor
             print(f"[erro] ao processar mensagem: {e!r}")
 
