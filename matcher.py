@@ -23,14 +23,23 @@ def parse_keywords(raw: str) -> list[str]:
     return [normalize(w) for w in raw.split() if w.strip("-")]
 
 
+URL_RE = re.compile(r"(?:https?://|www\.)\S+|\b[\w-]+(?:\.[\w-]+)+/\S*")
+
+
+def _has_word(word: str, norm: str) -> bool:
+    """A palavra precisa aparecer isolada: 'ddr5' casa 'DDR5' e 'DDR5-5600', mas não 'LPDDR5X'."""
+    return re.search(rf"(?<![a-z0-9]){re.escape(word)}(?![a-z0-9])", norm) is not None
+
+
 def matches(keywords: list[str], text: str) -> bool:
-    """Todas as palavras precisam aparecer; palavras com '-' na frente excluem."""
-    norm = normalize(text)
+    """Todas as palavras precisam aparecer; palavras com '-' na frente excluem.
+    Links são ignorados: só conta o que está escrito no texto do anúncio."""
+    norm = URL_RE.sub(" ", normalize(text))
     for kw in keywords:
         if kw.startswith("-"):
-            if kw[1:] in norm:
+            if _has_word(kw[1:], norm):
                 return False
-        elif kw not in norm:
+        elif not _has_word(kw, norm):
             return False
     return True
 
@@ -79,5 +88,12 @@ if __name__ == "__main__":
     assert not matches(kws, "RTX 4060 usado, ótimo estado")
     assert not matches(kws, "RTX 3060 nova")
     assert matches(parse_keywords("promoção"), "PROMOCAO imperdível")
+    assert not matches(parse_keywords("ddr5"), "16GB LPDDR5X 8.448MT/s")
+    assert matches(parse_keywords("ddr5"), "Memória DDR5-5600 16GB")
+    assert matches(parse_keywords("ddr5"), "Kit 32GB (DDR5) Kingston")
+    assert not matches(parse_keywords("9070"), "Mesa 90x70 cm\nhttps://amzn.to/9070abc")
+    assert not matches(parse_keywords("9070"), "Mesa 90x70 https://www.kabum.com.br/produto/9070/mesa")
+    assert not matches(parse_keywords("9070"), "Mesa 90x70 mercadolivre.com.br/p/MLB-9070")
+    assert matches(parse_keywords("9070"), "Placa RX 9070 XT https://amzn.to/abc")
     print("Palavras-chave: OK")
     print("Tudo certo!" if ok else "Há falhas na extração de preço.")
